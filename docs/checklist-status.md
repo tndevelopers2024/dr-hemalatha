@@ -22,7 +22,7 @@
 - [x] `<meta name="theme-color" content="#b2386f">` set.
 - [x] SVG logos (`logo.svg`, `logo-light.svg`) link to `/` with descriptive `alt` text.
 - [x] Brand colours, typography and spacing match approved design.
-- [x] Maximum 2 Google Font families loaded (`Young Serif`, `Figtree`) with `display=swap`.
+- [x] Maximum 2 Google Font families loaded (`Plus Jakarta Sans`) with `display=swap`.
 - [x] `<html lang="en">` set on every page.
 - [x] Copyright line in footer auto-generates current year via JS (`data-year`) with business name.
 - [ ] Real contact details (phone, email, address, WhatsApp) supplied by client and linked (`tel:`, `mailto:`, `wa.me`).

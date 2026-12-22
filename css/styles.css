@@ -745,6 +745,15 @@ a.card .more {
   line-height: 1.2;
 }
 
+.hero h1 .h1-rest {
+  display: block;
+  margin-top: 0.7em;
+  font-size: 0.54em;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  color: var(--plum);
+}
+
 .hero .lead {
   font-size: 1.15rem;
   color: var(--muted);
@@ -3416,6 +3425,67 @@ aside.side {
   font-size: 0.82rem;
 }
 
+/* Read More. js/main.js cuts text marked data-read-more to a few lines and adds
+   the button, but only where the text is longer than that. Every word stays in
+   the page, and without JavaScript all of it shows. */
+[data-read-more] {
+  position: relative;
+}
+
+.rm-cut .rm-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--rm-lines, 3);
+  overflow: hidden;
+}
+
+.gr,
+.ev-card {
+  --rm-lines: 4;
+}
+
+/* Opening one review must not stretch the cards next to it */
+.rev-track:has(.rm-btn[aria-expanded="true"]) {
+  align-items: flex-start;
+}
+
+.rm-btn {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+/* Bigger touch area than the words themselves */
+.rm-btn::after {
+  content: "";
+  position: absolute;
+  inset: -8px -10px;
+}
+
+/* Button sits at the end of the last line, which fades out to make room for it.
+   Older browsers show the button on its own line instead. */
+@supports (height: 1lh) and (mask: linear-gradient(#000, #000)) {
+  .rm-cut .rm-text {
+    mask:
+      linear-gradient(#000, #000) top / 100% calc(100% - 1lh) no-repeat,
+      linear-gradient(to left, transparent 5.8em, #000 9em) bottom / 100% 1lh no-repeat;
+  }
+
+  .rm-cut .rm-btn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+}
+
 /* Guide Table & FAQ */
 blockquote {
   margin: 0;
@@ -3874,10 +3944,1575 @@ footer ul {
 }
 
 /* ==========================================================================
+   Roomy Spacing (opt-in per page: <body class="roomy">)
+   Every page has the class now. Changes space, never text. To give a new page
+   the same spacing, add the class to its <body>.
+   ========================================================================== */
+
+.roomy {
+  --space-section: clamp(72px, 9vw, 128px);
+  --space-block: clamp(36px, 4.4vw, 60px);
+  --space-text: clamp(22px, 1.8vw, 26px);
+  --space-part: clamp(44px, 4.2vw, 58px);
+}
+
+/* Words: this font's own word gap is narrow, so words run together without help */
+.roomy main,
+.roomy footer {
+  line-height: 1.75;
+  word-spacing: 0.07em;
+}
+
+.roomy main h1,
+.roomy main h2,
+.roomy main h3 {
+  line-height: 1.28;
+  word-spacing: 0.08em;
+}
+
+.roomy main h1,
+.roomy main h2 {
+  letter-spacing: -0.01em;
+}
+
+.roomy main p,
+.roomy .svc-row small {
+  text-wrap: pretty;
+}
+
+/* Safari breaks an underline at every widened word gap */
+.roomy .link-strong {
+  word-spacing: normal;
+}
+
+/* Short texts: even lines, so "11–13 weeks" or "pain-relief" is not cut in two */
+.roomy .promise-list p,
+.roomy .journey p,
+.roomy .calc-next {
+  text-wrap: balance;
+}
+
+/* For a word that must not be split at its hyphen */
+.keep {
+  white-space: nowrap;
+}
+
+/* Keep a small label close to the heading it belongs to */
+.roomy main .eyebrow {
+  margin-bottom: -4px;
+}
+
+/* Sections, and the gap between a section heading and its content.
+   .stack is declared after the .gap-* helpers, so it needs overriding here. */
+.roomy section.band {
+  padding-block: var(--space-section);
+}
+
+.roomy .stack {
+  gap: var(--space-text);
+}
+
+.roomy .stack.gap-md,
+.roomy .stack.gap-lg,
+.roomy .stack.gap-xl,
+.roomy .stack.gap-2xl {
+  gap: var(--space-block);
+}
+
+.roomy .btn-row {
+  gap: 16px;
+}
+
+/* Hero */
+.roomy .hero {
+  gap: clamp(40px, 7.5vw, 100px);
+  padding-block: clamp(44px, 5.6vw, 80px) clamp(64px, 7vw, 100px);
+}
+
+.roomy .hero .lead {
+  max-width: 60ch;
+}
+
+/* Small phones: just small enough to keep the large part of the heading on 3 lines */
+@media (max-width: 389px) {
+  .roomy .hero h1 {
+    font-size: 7.6vw;
+  }
+
+  .roomy .hero h1 .h1-rest {
+    font-size: max(0.54em, 0.9rem);
+  }
+}
+
+.roomy .hero .actions {
+  gap: 16px 12px;
+  margin-top: 12px;
+}
+
+.roomy .trust {
+  gap: 14px 36px;
+  margin-top: 14px;
+  padding-top: 32px;
+}
+
+/* Bullet sits outside the text so a wrapped line does not slide under it */
+.roomy .trust span {
+  position: relative;
+  padding-left: 20px;
+}
+
+.roomy .trust span::before {
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  margin-right: 0;
+}
+
+@media (min-width: 761px) {
+  .roomy .hero {
+    grid-template-columns: minmax(0, 1fr) min(34%, 380px);
+  }
+}
+
+/* Promise. The line drawing sits behind the text, so keep it faint. */
+.roomy .promise-home > .promise-bg {
+  opacity: 0.08;
+}
+
+.roomy .promise-grid {
+  gap: clamp(56px, 7.4vw, 96px);
+}
+
+.roomy .promise-lead {
+  gap: var(--space-text);
+}
+
+.roomy .promise-list li {
+  gap: 22px;
+}
+
+.roomy .promise-list h3 {
+  margin-bottom: 12px;
+}
+
+@media (min-width: 561px) {
+  .roomy .promise-list li {
+    padding: 48px 0 48px 36px;
+  }
+
+  .roomy .promise-list li:nth-child(odd) {
+    padding: 48px 36px 48px 0;
+  }
+
+  .roomy .promise-list li:nth-child(-n + 2) {
+    padding-top: 0;
+  }
+
+  .roomy .promise-list li:nth-child(n + 3) {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .roomy .promise-list li,
+  .roomy .promise-list li:nth-child(odd) {
+    gap: 20px;
+    padding: 32px 0;
+  }
+
+  .roomy .promise-list li:first-child {
+    padding-top: 0;
+  }
+
+  .roomy .promise-list li:last-child {
+    padding-bottom: 0;
+  }
+}
+
+/* Care */
+.roomy .care-head {
+  gap: 28px;
+}
+
+.roomy .care-grid {
+  gap: clamp(28px, 2.6vw, 32px);
+}
+
+.roomy .care-panel {
+  gap: 36px;
+  padding: clamp(36px, 4vw, 52px) clamp(24px, 3vw, 38px);
+}
+
+/* Both lists end on the same line, even when one has a longer row */
+.roomy .care-panel .svc-list,
+.roomy .care-panel .svc-row {
+  flex: 1;
+}
+
+.roomy .care-top {
+  gap: 16px;
+}
+
+.roomy .svc-row {
+  gap: 16px;
+  padding: clamp(22px, 2vw, 26px) clamp(20px, 1.8vw, 24px);
+}
+
+.roomy .svc-row span {
+  gap: 8px;
+}
+
+/* First visit steps */
+.roomy .steps3 {
+  gap: 28px;
+}
+
+.roomy .steps3 li {
+  gap: 14px;
+  padding: 40px 28px 44px;
+}
+
+.roomy .steps3 .ic {
+  margin-bottom: 14px;
+}
+
+.roomy .steps3 li:not(:last-child)::after {
+  right: -18px;
+  top: 60px;
+}
+
+/* Journey */
+.roomy .journey li::before {
+  margin-bottom: 22px;
+}
+
+.roomy .journey b {
+  margin-bottom: 10px;
+}
+
+@media (min-width: 861px) {
+  .roomy .journey li {
+    padding-right: 28px;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 1160px) {
+  .roomy .journey {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 52px;
+  }
+}
+
+@media (max-width: 860px) {
+  .roomy .journey {
+    gap: 36px;
+  }
+
+  .roomy .journey li {
+    padding: 4px 0 0 62px;
+  }
+
+  .roomy .journey li::after {
+    bottom: -36px;
+  }
+
+  .roomy .journey + .btn-row {
+    margin-top: 12px;
+  }
+}
+
+/* Due date calculator & warning signs */
+.roomy .calc-grid {
+  gap: clamp(28px, 3vw, 40px);
+}
+
+.roomy .calc {
+  gap: 22px;
+  padding: clamp(36px, 4.2vw, 56px) clamp(24px, 4vw, 52px);
+}
+
+.roomy .calc-in {
+  gap: 24px;
+  margin-block: 14px 10px;
+}
+
+.roomy .calc-in label {
+  gap: 12px;
+}
+
+.roomy .calc-in input,
+.roomy .calc-in select {
+  min-height: 54px;
+}
+
+/* The browser's own arrow sits tight against the border, and Safari also ignores
+   the height and padding. So the dropdown gets the arrow used in the site menu. */
+.roomy select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e1a2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 18px;
+  cursor: pointer;
+}
+
+/* iPhones draw the date field wider than its box, past the edge of the card,
+   and centre the date */
+.roomy input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.roomy input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* iPhones zoom the whole page in when a field with text under 16px is tapped */
+@media (pointer: coarse) {
+  .roomy .calc-in input,
+  .roomy .calc-in select {
+    min-height: 56px;
+    font-size: 1rem;
+  }
+}
+
+.roomy .calc-out {
+  gap: 18px;
+  margin-top: 0;
+}
+
+.roomy .calc-out div {
+  gap: 8px;
+  padding: 22px 20px;
+}
+
+/* Wider first box, so a long date like "28 September 2027" stays on one line */
+@media (min-width: 561px) {
+  .roomy .calc-out {
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  }
+}
+
+.roomy .calc-next {
+  padding: 18px 22px;
+}
+
+.roomy .alert.soft {
+  gap: 24px;
+  padding: clamp(36px, 3.8vw, 50px) clamp(24px, 3vw, 40px);
+}
+
+.roomy .warn li {
+  padding: 17px 0 17px 36px;
+}
+
+.roomy .warn li::before {
+  top: 23px;
+}
+
+/* Mother and baby. Same background as the section above, so two full
+   paddings would read as a double gap. */
+.roomy .calc-band + .band {
+  padding-top: calc(var(--space-section) * 0.6);
+}
+
+.roomy .mb-grid {
+  gap: clamp(48px, 7vw, 100px);
+}
+
+.roomy .doc-intro-card {
+  gap: 28px 36px;
+  padding: clamp(28px, 3vw, 40px) clamp(24px, 3vw, 40px);
+}
+
+/* Photo moves above the text sooner, so the text never sits in a thin column */
+.roomy .doc-intro-copy {
+  gap: 18px;
+  min-width: min(100%, 260px);
+}
+
+/* Reels & reviews. The track's extra bottom padding keeps card shadows from
+   being cut off; the matching negative margin keeps the arrows centred. */
+.roomy .sl-track {
+  gap: 24px;
+  padding-bottom: 28px;
+  margin-bottom: -28px;
+}
+
+.roomy .reels-track .reel {
+  width: clamp(190px, 21vw, 250px);
+}
+
+.roomy .reel-txt {
+  gap: 4px;
+  padding: 22px;
+}
+
+.roomy .rev-track .gr {
+  width: clamp(300px, 30vw, 344px);
+}
+
+.roomy .gr {
+  gap: 18px;
+  padding: 30px 28px;
+}
+
+.roomy .gr header {
+  gap: 14px;
+}
+
+.roomy .gr header > div,
+.roomy .g-sum > div {
+  gap: 4px;
+  line-height: 1.45;
+}
+
+.roomy .g-sum {
+  gap: 18px 22px;
+  padding: 20px 26px;
+}
+
+@media (max-width: 560px) {
+  .roomy .rev-track .gr {
+    width: 280px;
+  }
+
+  .roomy .gr {
+    padding: 28px 22px;
+  }
+
+  .roomy .gr header {
+    gap: 12px;
+  }
+
+  .roomy .g-sum {
+    padding: 22px;
+  }
+}
+
+/* Inner pages: top section with the doctor card. Her name stays on one line. */
+.roomy .doc-chip {
+  gap: 18px;
+  max-width: 380px;
+  padding: 18px 26px 18px 18px;
+}
+
+.roomy .doc-chip b {
+  font-size: min(1.15rem, 4.7vw);
+  word-spacing: normal;
+}
+
+.roomy .doc-chip small {
+  margin-bottom: 4px;
+}
+
+@media (max-width: 404px) {
+  .roomy .svc-hero h1 {
+    font-size: 8.3vw;
+  }
+
+  .roomy .doc-chip {
+    gap: 14px;
+    padding: 16px;
+  }
+}
+
+/* About page */
+
+/* Phones: keep the doctor's name on one line */
+@media (max-width: 411px) {
+  .roomy .hero .crumb ~ h1 {
+    font-size: 7.2vw;
+  }
+}
+
+.roomy .chips {
+  gap: 12px 10px;
+}
+
+.roomy .chips span {
+  padding: 7px 16px;
+}
+
+/* One column: the heading stays close to the story it introduces */
+@media (max-width: 900px) {
+  .roomy .promise-grid:has(.story) {
+    gap: clamp(40px, 6.2vw, 56px);
+  }
+}
+
+.roomy .pull {
+  line-height: 1.45;
+  margin: 14px 0;
+  padding: 10px 0 10px clamp(22px, 2.2vw, 30px);
+  text-wrap: balance;
+}
+
+.roomy .pull cite {
+  line-height: 1.6;
+  margin-top: 18px;
+}
+
+.roomy .feat-grid,
+.roomy .grid {
+  gap: clamp(24px, 2vw, 28px);
+}
+
+.roomy .feat {
+  gap: 14px;
+  padding: 32px 28px;
+}
+
+.roomy .feat p {
+  text-wrap: balance;
+}
+
+.roomy .info-card {
+  gap: 18px;
+  padding: clamp(28px, 3vw, 40px);
+}
+
+.roomy .feat .ic,
+.roomy .info-card .ic {
+  margin-bottom: 12px;
+}
+
+.roomy ul.tick {
+  gap: 14px;
+}
+
+.roomy ul.tick li {
+  padding-left: 32px;
+}
+
+.roomy ul.tick li::before {
+  top: 0.64em;
+}
+
+.roomy .diff-col {
+  padding: clamp(32px, 3.6vw, 48px) clamp(22px, 3.4vw, 46px);
+}
+
+.roomy .diff-col h3 {
+  margin-bottom: 20px;
+}
+
+.roomy .diff-col li {
+  padding: 17px 0 17px clamp(32px, 2.8vw, 38px);
+  text-wrap: balance;
+}
+
+.roomy .cta-inner {
+  gap: 36px;
+}
+
+/* Let the heading wrap before the buttons drop below it */
+.roomy .cta-inner > .stack {
+  flex: 1 1 380px;
+}
+
+/* Service pages: a main column of blocks with a side column next to it */
+@media (min-width: 861px) {
+  .roomy .hero-art {
+    width: 354px;
+  }
+
+  .roomy .hero2:has(.hero-art) {
+    gap: clamp(50px, 4.4vw, 60px);
+  }
+}
+
+.roomy .doc-chip picture {
+  flex: none;
+}
+
+.roomy .svc-body {
+  gap: clamp(40px, 4.4vw, 60px);
+  padding-block: calc(var(--space-section) * 0.75);
+}
+
+.roomy .svc-body .main {
+  gap: var(--space-part);
+}
+
+.roomy .svc-body .main > .block {
+  padding-bottom: var(--space-part);
+}
+
+.roomy .svc-body .main > .block:last-child {
+  padding-bottom: 0;
+}
+
+.roomy :is(.svc-body, .legal) .block h2 {
+  margin-bottom: 20px;
+}
+
+.roomy :is(.svc-body, .legal) .mt-sm {
+  margin-top: 20px;
+}
+
+/* A .stack already has a gap between its children */
+.roomy .svc-body .stack > h2 {
+  margin-bottom: 8px;
+}
+
+.roomy .svc-body .stack > h3 {
+  margin-top: 18px;
+}
+
+.roomy .svc-body li,
+.roomy .legal li,
+.roomy .cat-grid li,
+.roomy .tests-promise li {
+  text-wrap: pretty;
+}
+
+.roomy .svc-body ol.steps {
+  gap: 18px;
+  padding-left: 1.6em;
+}
+
+.roomy .svc-body ol.steps li {
+  padding-left: 8px;
+}
+
+.roomy .tick-cols {
+  gap: 14px clamp(28px, 3vw, 44px);
+}
+
+.roomy .option {
+  gap: 12px;
+  padding-left: clamp(20px, 2vw, 26px);
+}
+
+.roomy .stack > .option {
+  margin-top: 12px;
+}
+
+.roomy .personal {
+  gap: 22px;
+  padding: clamp(34px, 3.6vw, 48px) clamp(24px, 3.4vw, 46px);
+}
+
+.roomy .personal h2 {
+  margin-bottom: 4px;
+}
+
+.roomy :is(.svc-body, .guide, .legal) .alert {
+  padding: clamp(26px, 2.8vw, 34px) clamp(24px, 3vw, 38px);
+}
+
+.roomy :is(.svc-body, .guide, .legal) .alert h2 {
+  margin-bottom: 14px;
+}
+
+.roomy :is(.svc-body, .guide) details {
+  padding-block: 20px;
+}
+
+.roomy .svc-body h2 + details {
+  padding-top: 8px;
+}
+
+.roomy :is(.svc-body, .guide) summary {
+  gap: 24px;
+}
+
+.roomy :is(.svc-body, .guide) details p {
+  margin-top: 12px;
+}
+
+.roomy .vs th,
+.roomy .vs td {
+  padding: 16px clamp(12px, 1.6vw, 20px);
+}
+
+.roomy .svc-body .main .card {
+  gap: 18px;
+  padding: clamp(30px, 3vw, 38px) clamp(24px, 3vw, 38px);
+}
+
+.roomy .svc-body .main > .card-tint {
+  border: 0;
+}
+
+.roomy .svc-body .card h2 {
+  margin-bottom: 6px;
+}
+
+.roomy .svc-body .card .mt-sm {
+  margin-top: 4px;
+}
+
+/* The column is about 900px tall. In a lower window it sticks by its bottom edge
+   instead of its top, so the last links are never out of reach. */
+.roomy aside.side {
+  gap: 24px;
+  top: min(96px, calc(100vh - 924px));
+}
+
+.roomy .side .card {
+  gap: 16px;
+  padding: 28px 26px;
+}
+
+.roomy .side nav a {
+  padding: 12px 0;
+}
+
+.roomy .side-cat {
+  padding: 22px 0 6px;
+}
+
+.roomy .side-cat:first-child {
+  padding-top: 4px;
+}
+
+/* Obstetrics and Gynaecology */
+.roomy .cat-grid {
+  gap: clamp(44px, 5vw, 72px);
+}
+
+.roomy .cat-grid .svc-list {
+  margin-top: 10px;
+}
+
+/* Tests and scans (Pregnancy Care) */
+.roomy .tests-head {
+  gap: clamp(40px, 5vw, 72px);
+}
+
+.roomy .tests-promise {
+  padding: clamp(32px, 3vw, 40px) clamp(24px, 2.8vw, 36px);
+}
+
+.roomy .tests-promise h3 {
+  margin-bottom: 22px;
+}
+
+.roomy .tests-promise ul {
+  gap: 16px;
+}
+
+.roomy .tests-promise li {
+  gap: 14px;
+}
+
+.roomy .ttabs {
+  gap: 10px;
+  padding: 8px;
+}
+
+.roomy .tt {
+  gap: 4px;
+  padding: 14px 20px;
+}
+
+/* Smallest phones: breaks before "28–40", not inside it */
+.roomy .tt small {
+  text-wrap: balance;
+}
+
+@media (max-width: 560px) {
+  .roomy .ttabs {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .roomy .tt {
+    padding: 12px 10px;
+  }
+}
+
+.roomy .tpanel {
+  gap: clamp(24px, 2vw, 28px);
+}
+
+.roomy .tcard {
+  gap: 20px;
+  padding: 30px clamp(24px, 2vw, 28px) 28px;
+}
+
+/* The week label goes under the heading, which then has the full width */
+.roomy .tc-top {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.roomy .tc-you {
+  padding: 18px 20px;
+}
+
+.roomy .tc-you span {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Contact page */
+
+/* The heading starts on the same line as the content below it */
+.roomy .svc-hero > .prose {
+  max-width: 1200px;
+}
+
+.roomy .contact-grid {
+  gap: clamp(48px, 5vw, 72px);
+}
+
+/* The form gets the wider column */
+@media (min-width: 920px) {
+  .roomy .contact-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.roomy .contact-grid > .stack {
+  gap: clamp(28px, 2.4vw, 34px);
+}
+
+.roomy dl.contact {
+  gap: 18px clamp(22px, 2.4vw, 34px);
+  margin-bottom: 14px;
+}
+
+.roomy .contact-grid .alert {
+  padding: clamp(26px, 2.6vw, 34px) clamp(24px, 2.6vw, 34px);
+}
+
+.roomy .contact-grid .alert h2 {
+  margin-bottom: 14px;
+}
+
+.roomy .contact-grid .card {
+  gap: 16px;
+  padding: clamp(28px, 2.8vw, 36px) clamp(24px, 2.6vw, 34px);
+}
+
+.roomy .contact-grid .alert p,
+.roomy .map-placeholder p {
+  text-wrap: balance;
+}
+
+/* Two fields side by side only where the phone hint fits in full */
+.roomy .contact-grid form.book {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, 50% - 11px)), 1fr));
+  gap: 28px 22px;
+  padding: clamp(32px, 3.2vw, 46px) clamp(24px, 3vw, 42px) clamp(36px, 3.4vw, 48px);
+}
+
+.roomy .form-heading {
+  margin-bottom: 4px;
+}
+
+.roomy form.book label {
+  gap: 10px;
+}
+
+/* One height for every field, so the dropdown lines up with its neighbour */
+.roomy form.book input:not([type="checkbox"]),
+.roomy form.book select {
+  min-height: 54px;
+  padding-block: 10px;
+}
+
+.roomy form.book textarea {
+  min-height: 160px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+/* Browsers reset the word gap inside fields and buttons */
+.roomy form.book :is(input, select, textarea, button) {
+  word-spacing: 0.07em;
+}
+
+/* Keeps the whole phone hint visible on the smallest phones */
+.roomy form.book ::placeholder {
+  font-size: 0.9rem;
+}
+
+.roomy form.book .form-err,
+.roomy form.book .ok {
+  padding: 14px 18px;
+}
+
+.roomy form.book .consent-row {
+  gap: 14px;
+  line-height: 1.75;
+}
+
+/* The tick box lines up with the fields above and the first line of its text */
+.roomy form.book .consent-row input {
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+/* Touch screens: iPhones zoom the page in on fields with text under 16px */
+@media (pointer: coarse) {
+  .roomy form.book input:not([type="checkbox"]),
+  .roomy form.book select {
+    min-height: 56px;
+    font-size: 1rem;
+  }
+
+  .roomy form.book textarea {
+    font-size: 1rem;
+  }
+}
+
+/* Patient Guide page */
+.roomy .hero-art.solo {
+  width: min(260px, 100%);
+}
+
+.roomy .tri th,
+.roomy .tri td {
+  padding: 22px clamp(16px, 1.7vw, 24px);
+}
+
+/* Not on the first column: it would undo the rule that keeps "Weeks 13–27" in one piece */
+.roomy .tri td:not(:first-child) {
+  text-wrap: pretty;
+}
+
+.roomy .tri th {
+  padding-block: 16px;
+}
+
+/* Narrow screens: one card per stage, so no column is cut off at the edge.
+   Each cell shows its column name, so the header row is not needed. */
+@media screen and (max-width: 760px) {
+  .roomy .tri {
+    display: block;
+    min-width: 0;
+  }
+
+  .roomy .tri thead {
+    display: none;
+  }
+
+  .roomy .tri tbody {
+    display: grid;
+    gap: 24px;
+  }
+
+  .roomy .tri tr {
+    display: grid;
+    gap: 20px;
+    padding-bottom: 28px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  .roomy .tri td {
+    display: block;
+    padding: 0 24px;
+    border: 0;
+  }
+
+  .roomy .tri td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--teal);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .roomy .tri td:first-child {
+    padding-block: 18px;
+    background: var(--tint);
+    font-size: 1.15rem;
+  }
+}
+
+.roomy .guide .card {
+  gap: 20px;
+  padding: clamp(30px, 3vw, 38px) clamp(24px, 2.1vw, 30px);
+}
+
+.roomy .guide li {
+  text-wrap: pretty;
+}
+
+/* Two columns: the third card takes the full row instead of leaving a hole */
+@media (min-width: 656px) and (max-width: 979px) {
+  .roomy .guide .g3 > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.roomy .guide details:first-child {
+  padding-top: 4px;
+}
+
+/* Patient Stories page */
+.roomy .g-banner {
+  gap: 24px 40px;
+}
+
+/* Reviews, blog articles and events: three to a row. A last row that is not full sits in the
+   middle, whatever the number of cards. The 0.1px stops rounding from pushing the
+   third one down. */
+.roomy :is(.rev-grid, .blog-grid, .ev-grid) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px;
+}
+
+.roomy :is(.rev-grid .gr, .blog-grid .card, .ev-grid .ev-card) {
+  width: calc((100% - 56px) / 3 - 0.1px);
+}
+
+/* Opening one text must not stretch the cards next to it */
+.roomy :is(.rev-grid, .ev-grid):has(.rm-btn[aria-expanded="true"]) {
+  align-items: flex-start;
+}
+
+@media (max-width: 1100px) {
+  .roomy :is(.rev-grid, .blog-grid, .ev-grid) {
+    gap: 24px;
+  }
+
+  .roomy :is(.rev-grid .gr, .blog-grid .card, .ev-grid .ev-card) {
+    width: calc((100% - 24px) / 2 - 0.1px);
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .roomy :is(.rev-grid .gr, .blog-grid .card, .ev-grid .ev-card) {
+    width: 100%;
+  }
+}
+
+/* Blog page */
+.roomy .blog-grid .card {
+  gap: 18px;
+  padding: 32px clamp(24px, 2.1vw, 30px) 30px;
+}
+
+.roomy .blog-grid .tag {
+  padding: 5px 13px;
+}
+
+.roomy .blog-grid h2 {
+  line-height: 1.4;
+}
+
+/* The last line sits at the same height in every card of a row */
+.roomy .blog-grid .card > :last-child {
+  margin-top: auto;
+}
+
+/* Events page */
+.roomy .ev-stats {
+  gap: 14px;
+}
+
+.roomy .ev-stats span {
+  padding: 9px 18px;
+}
+
+.roomy .sample {
+  padding: 14px 20px;
+}
+
+.roomy .ev-featured .ev-body {
+  gap: 22px;
+  padding: clamp(30px, 4vw, 54px) clamp(24px, 4vw, 54px);
+}
+
+.roomy .ev-filters {
+  gap: 20px;
+}
+
+.roomy .fgroup {
+  gap: 12px;
+}
+
+.roomy .fchip {
+  gap: 10px;
+  padding: 10px 18px;
+}
+
+.roomy .seg button {
+  padding-inline: 18px;
+}
+
+/* An upright tablet: keeps the five buttons on one line */
+@media (min-width: 721px) and (max-width: 800px) {
+  .roomy .fgroup {
+    column-gap: 8px;
+  }
+
+  .roomy .fchip {
+    padding-inline: 14px;
+  }
+}
+
+.roomy .ev-card .ev-body {
+  gap: 16px;
+  padding: 28px clamp(22px, 2vw, 28px);
+}
+
+.roomy .ev-card h3 {
+  line-height: 1.36;
+}
+
+.roomy .ev-body > p {
+  line-height: 1.7;
+}
+
+.roomy .ev-meta {
+  gap: 12px;
+  margin-block: 4px 6px;
+}
+
+.roomy .ev-meta li {
+  gap: 12px;
+}
+
+/* Level with the first line of text, which is taller here */
+.roomy .ev-meta svg {
+  margin-top: 4px;
+}
+
+.roomy .ev-foot {
+  gap: 16px;
+  padding-top: 22px;
+}
+
+.roomy .ev-fee {
+  gap: 3px;
+  line-height: 1.45;
+}
+
+/* A long fee wraps next to the button instead of pushing it onto its own line */
+.roomy .ev-card .ev-foot {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+.roomy .ev-card .ev-foot .btn {
+  flex: none;
+}
+
+/* Between phone and desktop the cards are wide: a lower picture, with the drawing
+   sized by its height so that nothing is cut off */
+@media (min-width: 481px) and (max-width: 1100px) {
+  .roomy .ev-card .ev-thumb {
+    aspect-ratio: auto;
+    height: clamp(200px, 26vw, 240px);
+  }
+
+  .roomy .ev-card .ev-motif {
+    width: auto;
+    height: 100%;
+  }
+
+  .roomy .ev-card .ev-motif2 {
+    width: auto;
+    height: 26%;
+  }
+}
+
+@media (max-width: 860px) {
+  .roomy .ev-featured .ev-motif {
+    width: auto;
+    height: 100%;
+  }
+
+  .roomy .ev-featured .ev-motif2 {
+    width: auto;
+    height: 26%;
+  }
+}
+
+@media (min-width: 861px) {
+  .roomy .ev-featured .ev-motif {
+    width: 80%;
+  }
+}
+
+.roomy .past-grid {
+  gap: 24px;
+}
+
+.roomy .past figcaption {
+  gap: 6px;
+  padding: 20px 22px 22px;
+}
+
+.roomy .past figcaption b {
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+@media (max-width: 480px) {
+  /* Room for the heart beside the head of the drawing */
+  .roomy .ev-featured .ev-motif {
+    height: 88%;
+  }
+
+  .roomy .ev-featured .ev-motif2 {
+    left: 30%;
+    height: 20%;
+  }
+
+  .roomy .past-grid {
+    gap: 16px;
+  }
+
+  .roomy .past figcaption {
+    padding: 16px 14px 18px;
+  }
+}
+
+/* As wide as the content above it, not wider */
+.roomy .host {
+  width: calc(100% - 32px);
+  max-width: 1168px;
+  gap: 32px 56px;
+  padding: clamp(34px, 4.4vw, 60px) clamp(24px, 4.2vw, 58px);
+}
+
+@media (min-width: 861px) {
+  .roomy .host {
+    flex-wrap: nowrap;
+  }
+
+  .roomy .host > .stack {
+    max-width: 720px;
+  }
+
+  .roomy .host > .btn {
+    flex: none;
+  }
+}
+
+/* Policy pages. Legal text is always shown in full, so no Read more here. Heading and
+   text share one narrow column, and each part stands clear of the one above it. */
+.roomy .legal > .prose {
+  max-width: 66ch;
+}
+
+.roomy .legal > .gap-lg {
+  gap: var(--space-part);
+}
+
+/* The footprints drawing would run through the notice at the top */
+.roomy .band.legal .deco.k2 {
+  display: none;
+}
+
+/* Page not found */
+.roomy .svc-hero > .gap-md {
+  gap: var(--space-text);
+}
+
+.roomy .svc-hero > .gap-md .btn-row {
+  margin-top: 12px;
+}
+
+/* Closing call to action & footer */
+.roomy .final-cta {
+  gap: 56px;
+}
+
+.roomy .final-cta .btn-row {
+  margin-top: 8px;
+}
+
+/* The ring is a little wider than its box, which cut it flat on the right */
+.roomy .final-art .illu,
+.roomy .hero-art .illu {
+  overflow: visible;
+}
+
+.roomy footer {
+  padding-bottom: 44px;
+}
+
+.roomy .f-top {
+  gap: 28px;
+  padding-block: clamp(40px, 4.4vw, 60px);
+}
+
+.roomy .f-top p {
+  line-height: 1.4;
+  word-spacing: 0.08em;
+}
+
+.roomy .f-top .acts {
+  gap: 14px 10px;
+}
+
+.roomy .f-grid {
+  gap: 52px clamp(36px, 4.2vw, 56px);
+  padding-block: clamp(52px, 5.6vw, 76px) clamp(48px, 5vw, 64px);
+}
+
+.roomy .f-brand p {
+  margin-top: 24px;
+}
+
+.roomy .f-social {
+  margin-top: 26px;
+}
+
+.roomy footer h3 {
+  margin-bottom: 20px;
+}
+
+.roomy footer .f-subhead {
+  margin-top: 40px;
+}
+
+.roomy footer ul {
+  gap: 14px;
+}
+
+.roomy .f-contact svg {
+  margin-top: 5px;
+}
+
+.roomy .f-legal {
+  gap: 14px 32px;
+  padding-block: 24px;
+}
+
+.roomy .f-bottom {
+  gap: 20px;
+  padding-top: 28px;
+}
+
+/* Room to scroll the last lines clear of the floating Book and WhatsApp buttons */
+@media (max-width: 700px) {
+  .roomy footer {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Below this width there is no side margin, so the drawings land on the text */
+@media (max-width: 1439px) {
+  .roomy .deco {
+    opacity: 0.12;
+  }
+}
+
+/* ==========================================================================
    Print Styles (Patient Guide, Pregnancy Tests & Service Info Pages)
    ========================================================================== */
 
 @media print {
+  .roomy {
+    --space-section: 16pt;
+    --space-part: 14pt;
+  }
+
+  .rm-cut .rm-text {
+    display: inline;
+    mask: none;
+  }
+
+  /* A soft shadow prints as a grey block */
+  .roomy :is(.doc-chip, .gr, .play, .ev-featured, .ev-date) {
+    box-shadow: none;
+  }
+
+  /* Contact details on one sheet, the form on the next */
+  .roomy dl.contact {
+    row-gap: 7pt;
+    margin-bottom: 0;
+  }
+
+  .roomy .contact-grid .map-placeholder {
+    min-height: 0;
+  }
+
+  /* Nothing can be opened on paper: print every trimester, under its own title,
+     and the answer to every question */
+  .roomy .ttabs {
+    display: none;
+  }
+
+  .roomy .tpanel[hidden] {
+    display: grid !important;
+  }
+
+  .roomy .tpanel[data-title]::before {
+    content: attr(data-title);
+    grid-column: 1 / -1;
+    break-after: avoid;
+    font-size: 15pt;
+    font-weight: 600;
+  }
+
+  .roomy details {
+    break-inside: avoid;
+  }
+
+  .roomy details::details-content {
+    content-visibility: visible;
+  }
+
+  .roomy details summary::after {
+    content: none;
+  }
+
+  .roomy :is(.svc-body, .guide) details {
+    padding-block: 7pt;
+  }
+
+  .roomy :is(.svc-body, .guide) details p {
+    margin-top: 3pt;
+  }
+
+  /* A little less padding in the cards and the table, to save a sheet */
+  .roomy .guide :is(.card, .alert) {
+    gap: 9pt;
+    padding: 14pt 16pt;
+  }
+
+  .roomy .guide .tri :is(th, td) {
+    padding-block: 8pt;
+  }
+
+  /* Smaller test cards, so three rows fit on a sheet */
+  .roomy .tpanel {
+    gap: 10pt;
+  }
+
+  .roomy .tcard {
+    gap: 7pt;
+    padding: 11pt 13pt;
+  }
+
+  .roomy .tc-top {
+    gap: 5pt;
+  }
+
+  .roomy .tcard > p {
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+
+  .roomy .tc-you {
+    padding: 8pt 10pt;
+  }
+
+  .roomy .tc-you span {
+    margin-bottom: 2pt;
+  }
+
+  /* Events: lower pictures and less padding, so two rows of cards fit on a sheet */
+  .roomy :is(.ev-featured, .ev-card, .past) .ev-thumb {
+    aspect-ratio: auto;
+    min-height: 0;
+    height: 78pt;
+  }
+
+  .roomy .past .ev-motif {
+    width: auto;
+    height: 100%;
+  }
+
+  /* The label stands next to the date, not below it. Extra drawings stay off the paper. */
+  .roomy .ev-mode {
+    inset: 14px auto auto 84px;
+  }
+
+  .roomy .ev-motif2,
+  .roomy .hero2:has(.ev-stats) .hero-art {
+    display: none;
+  }
+
+  .roomy :is(.ev-featured, .ev-card) .ev-body {
+    gap: 6pt;
+    padding: 11pt 13pt;
+  }
+
+  .roomy .ev-body > p {
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+
+  .roomy .ev-meta {
+    gap: 2pt;
+    margin-block: 0;
+    font-size: 9.5pt;
+  }
+
+  .roomy .ev-foot {
+    padding-top: 8pt;
+  }
+
+  .roomy .past figcaption {
+    gap: 2pt;
+    padding: 8pt 13pt 10pt;
+  }
+
+  .roomy .host {
+    gap: 14pt;
+    padding: 16pt 18pt;
+  }
+
+  /* Policy pages: headings closer to their text, to save a sheet */
+  .roomy .svc-hero.legal > .stack {
+    gap: 10pt;
+  }
+
+  .roomy .legal .block h2 {
+    margin-bottom: 6pt;
+  }
+
+  .roomy .legal .mt-sm {
+    margin-top: 6pt;
+  }
+
+  .roomy .legal .alert {
+    padding: 12pt 14pt;
+  }
+
+  /* Nor can a slider be moved: the four patient videos share one row */
+  .roomy .stories .sl-track {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .roomy .stories .reel {
+    width: calc((100% - 72px) / 4 - 0.1px);
+  }
+
+  .roomy .stories .reel::after {
+    content: none;
+  }
+
+  .roomy .stories .reel-txt {
+    padding: 14px;
+  }
+
+  .roomy .stories .reel-txt b {
+    font-size: 0.9rem;
+  }
+
+  .roomy .stories .reel-txt small {
+    font-size: 0.75rem;
+  }
+
+  .roomy :is(.gr, .reel, .ev-featured, .ev-card, .past) {
+    break-inside: avoid;
+  }
+
+  .roomy :is(.eyebrow, h1, h2, h3) {
+    break-after: avoid;
+  }
+
   header.site,
   footer,
   .draft,
@@ -3888,6 +5523,7 @@ footer ul {
   .cta-band,
   .deco,
   .sl-nav,
+  .rm-btn,
   .ev-filters,
   aside.side,
   .skip-link {

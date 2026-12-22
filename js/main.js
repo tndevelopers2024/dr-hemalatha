@@ -11,6 +11,8 @@
   const MS_PER_DAY = 86400000;
   const SLIDER_EDGE_THRESHOLD_PX = 4;
   const SLIDER_SCROLL_STEP_RATIO = 0.85;
+  const READ_MORE_LABEL = "Read more";
+  const READ_LESS_LABEL = "Read less";
   const INDIAN_MOBILE_PATTERN = /^(?:\+?91[\s-]?)?(?:0)?[6-9]\d{9}$/;
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -565,6 +567,9 @@
   /* ------------------------------------------------------------------------
      Events Category & Format Filters
      ------------------------------------------------------------------------ */
+  // Set by initReadMore. Hidden text cannot be measured, so call this after showing some.
+  let refreshReadMore = () => {};
+
   function initEventFilters() {
     const gridEl = document.getElementById("evGrid");
     if (!gridEl) return;
@@ -589,6 +594,7 @@
           "Showing " + visibleCount + " event" + (visibleCount === 1 ? "" : "s");
       }
       if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      refreshReadMore();
     }
 
     document.querySelectorAll(".fchip").forEach((chipBtn) => {
@@ -662,9 +668,62 @@
       });
     });
 
-    window.addEventListener("resize", () => {
-      document.querySelectorAll(".sl-track").forEach(updateSliderButtons);
+    // Safari can run this script before the styles arrive: measure again once the page has loaded
+    const updateAllSliders = () => document.querySelectorAll(".sl-track").forEach(updateSliderButtons);
+    window.addEventListener("load", updateAllSliders);
+    window.addEventListener("resize", updateAllSliders);
+  }
+
+  /* ------------------------------------------------------------------------
+     Read More (shortens long text on screen; every word stays in the page)
+     ------------------------------------------------------------------------ */
+  function setUpReadMore(blockEl, blockIdx) {
+    const textEl = document.createElement("span");
+    textEl.className = "rm-text";
+    textEl.id = "rm-text-" + (blockIdx + 1);
+    textEl.append(...blockEl.childNodes);
+
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.className = "rm-btn";
+    toggleBtn.setAttribute("aria-controls", textEl.id);
+    blockEl.append(textEl, " ", toggleBtn);
+
+    let isExpanded = false;
+
+    function update() {
+      blockEl.classList.add("rm-cut");
+      const isTooLong = textEl.scrollHeight > textEl.clientHeight + 1;
+      blockEl.classList.toggle("rm-cut", isTooLong && !isExpanded);
+      toggleBtn.hidden = !isTooLong;
+      toggleBtn.textContent = isExpanded ? READ_LESS_LABEL : READ_MORE_LABEL;
+      toggleBtn.setAttribute("aria-expanded", String(isExpanded));
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      isExpanded = !isExpanded;
+      update();
     });
+
+    // Open the text when the keyboard reaches a link inside it, so focus is never hidden
+    textEl.addEventListener("focusin", () => {
+      isExpanded = true;
+      update();
+    });
+
+    return update;
+  }
+
+  function initReadMore() {
+    const updaters = Array.from(document.querySelectorAll("[data-read-more]")).map(setUpReadMore);
+    if (updaters.length === 0) return;
+
+    const updateAll = () => updaters.forEach((update) => update());
+    refreshReadMore = updateAll;
+    updateAll();
+    // Line counts change with the screen width and once the web font has loaded
+    window.addEventListener("resize", updateAll);
+    document.fonts?.ready.then(updateAll);
   }
 
   function initTrimesterTabs() {
@@ -729,6 +788,7 @@
   initDueDateCalculator();
   initEventFilters();
   initSliders();
+  initReadMore();
   initTrimesterTabs();
   initDecorativeMotifs();
 })();

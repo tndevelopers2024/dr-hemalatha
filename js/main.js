@@ -488,7 +488,7 @@
         if (result.delivered) formEl.reset();
       } catch {
         errEl.textContent =
-          "Something went wrong while sending your request. Please call or WhatsApp the clinic directly.";
+          "Something went wrong while sending your request. Please message the clinic on WhatsApp at +91 80565 34472.";
         errEl.hidden = false;
       } finally {
         submitBtn.disabled = false;

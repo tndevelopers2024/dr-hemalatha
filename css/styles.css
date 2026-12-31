@@ -3652,6 +3652,10 @@ dl.contact dd {
   border-radius: var(--r);
 }
 
+.video-split {
+  align-items: center;
+}
+
 /* ==========================================================================
    Footer, Cookie Banner, Floating Actions & Accessibility Preferences
    ========================================================================== */
